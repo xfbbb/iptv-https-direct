@@ -1,6 +1,6 @@
 # iptv-https-direct
 
-每天通过 GitHub Actions 自动从多个公开 GitHub IPTV 仓库采集国内电视直播源，严格筛选**浏览器 / `car-cinema` 可纯直连的 HTTPS + CORS 直播流**（自动拦截无 CORS、非 HTTPS、AES 加密、点播循环、纯音频以及全灰/黑屏加扰流）。
+每天通过 GitHub Actions 自动从多个公开 GitHub IPTV 仓库采集国内电视直播源，严格筛选**浏览器可纯直连的 HTTPS + CORS 直播流**（自动拦截无 CORS、非 HTTPS、AES 加密、点播循环、纯音频以及全灰/黑屏加扰流）。
 
 ## 目录结构
 
