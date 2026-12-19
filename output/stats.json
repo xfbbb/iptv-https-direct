@@ -1,29 +1,29 @@
 {
-  "updated_at": "2026-12-20T00:00:20+08:00",
-  "sources_ok": 16,
+  "updated_at": "2026-12-20T00:38:00+08:00",
+  "sources_ok": 43,
   "sources_failed": 0,
-  "candidates": 1412,
-  "cors_passed": 63,
-  "video_passed": 56,
+  "candidates": 1993,
+  "cors_passed": 84,
+  "video_passed": 76,
   "fail_reasons": {
-    "req_URLError": 1116,
-    "req_TimeoutError": 146,
-    "req_HTTPError": 47,
+    "req_URLError": 1565,
+    "req_TimeoutError": 235,
+    "req_HTTPError": 64,
     "var_HTTPError": 18,
-    "no_cors_m3u8": 13,
+    "no_cors_m3u8": 10,
+    "var_URLError": 6,
+    "seg_HTTPError": 4,
     "req_UnicodeEncodeError": 4,
+    "audio_only": 4,
     "ffprobe_timeout": 4,
-    "seg_HTTPError": 3,
-    "audio_only": 2,
-    "variant_vod_or_enc": 1,
-    "var_URLError": 1,
-    "frame_timeout": 1
+    "var_TimeoutError": 2,
+    "variant_vod_or_enc": 1
   },
-  "channels": 35,
-  "lines": 49,
+  "channels": 43,
+  "lines": 62,
   "by_group": {
-    "央视频道": 12,
-    "卫视频道": 25,
+    "央视频道": 22,
+    "卫视频道": 28,
     "地方精选": 12
   }
 }
