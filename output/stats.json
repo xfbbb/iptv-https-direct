@@ -19,11 +19,12 @@
     "var_TimeoutError": 2,
     "variant_vod_or_enc": 1
   },
-  "channels": 43,
-  "lines": 62,
+  "channels": 34,
+  "lines": 46,
   "by_group": {
-    "央视频道": 22,
-    "卫视频道": 28,
-    "地方精选": 12
-  }
+    "央视频道": 14,
+    "卫视频道": 21,
+    "地方精选": 11
+  },
+  "min_height": 720
 }

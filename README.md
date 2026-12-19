@@ -46,11 +46,14 @@ https://raw.githubusercontent.com/xfbbb/iptv-https-direct/main/output/live.m3u
 ## 本地运行
 
 ```bash
-# 快速仅复检种子源（约 15 秒）
+# 快速仅复检种子源（约 15 秒，默认仅保留 720P 及以上）
 python3 scripts/update_iptv.py --seed-only
 
 # 完整扫描所有上游 GitHub 源
 python3 scripts/update_iptv.py
+
+# 只保留 1080P 及以上（如需更高清晰度）
+python3 scripts/update_iptv.py --min-height 1080
 ```
 
 ## 注意事项

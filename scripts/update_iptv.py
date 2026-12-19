@@ -151,6 +151,8 @@ def normalize_url(value: str) -> str:
     raw = (value or "").strip()
     if "$" in raw:
         raw = raw.split("$", 1)[0].strip()
+    if raw.endswith("?"):
+        raw = raw[:-1]
     if not raw or len(raw) > 4096 or BAD_URL_CHARS_RE.search(raw):
         return ""
     try:
@@ -434,7 +436,9 @@ def frame_stddev(raw_bytes: bytes) -> float:
     return math.sqrt(var)
 
 
-def verify_video_and_frame(entry: dict, *, skip_frame: bool, has_ffprobe: bool, has_ffmpeg: bool) -> dict:
+def verify_video_and_frame(
+    entry: dict, *, skip_frame: bool, has_ffprobe: bool, has_ffmpeg: bool, min_height: int
+) -> dict:
     url = entry["url"]
     if not has_ffprobe:
         return {**entry, "video_ok": True, "width": 0, "height": 0, "vcodec": "unknown", "acodec": "unknown"}
@@ -465,6 +469,8 @@ def verify_video_and_frame(entry: dict, *, skip_frame: bool, has_ffprobe: bool, 
         acodec = (audio.get("codec_name") or "").lower() if audio else ""
         if width < 320 or height < 180:
             return {**entry, "video_ok": False, "reason": "tiny_video"}
+        if min_height > 0 and height < min_height:
+            return {**entry, "video_ok": False, "reason": f"low_res_lt_{min_height}p"}
         if vcodec not in ("h264", "hevc"):
             return {**entry, "video_ok": False, "reason": f"codec_{vcodec}"}
     except Exception:
@@ -557,6 +563,7 @@ def main() -> int:
     parser.add_argument("--probe-workers", type=int, default=6, help="并发 ffprobe/ffmpeg 线程数")
     parser.add_argument("--max-candidates", type=int, default=0, help="最多测试候选数（0 表示不限）")
     parser.add_argument("--no-upgrade", action="store_true", help="不对 http:// 源尝试升级 https://")
+    parser.add_argument("--min-height", type=int, default=720, help="最低视频高度（默认 720，即仅保留 720P 及以上）")
     parser.add_argument("--skip-frame-check", action="store_true", help="跳过 ffmpeg 画面灰度/黑屏校验")
     parser.add_argument("--seed-only", action="store_true", help="仅复检 config/seed.m3u（快速验证）")
     args = parser.parse_args()
@@ -642,6 +649,7 @@ def main() -> int:
                 skip_frame=args.skip_frame_check,
                 has_ffprobe=has_ffprobe,
                 has_ffmpeg=has_ffmpeg,
+                min_height=args.min_height,
             )
             for item in cors_ok
         ]
@@ -665,6 +673,7 @@ def main() -> int:
         "sources_ok": fetched_sources,
         "sources_failed": failed_sources,
         "candidates": len(unique),
+        "min_height": args.min_height,
         "cors_passed": len(cors_ok),
         "video_passed": len(verified),
         "fail_reasons": dict(sorted(fail_reasons.items(), key=lambda kv: -kv[1])),
