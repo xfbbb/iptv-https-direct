@@ -1,0 +1,33 @@
+# 已知不可直连 / 加密 / 灰屏 / 错标 / 录像循环 的域名或路径子串（不区分大小写）
+# 每次运行会自动跳过包含以下任意子串的地址
+
+# 无 CORS 响应头
+shangyan-livod-cdn.cmsrict.com
+live.wjyanghu.com
+
+# 纯音频路径
+/audio/
+
+# CCTV cdrm 加扰/灰屏流（虽有 CORS 且无 EXT-X-KEY，但解码为全灰画面）
+/cdrmldcctv
+
+# 含加密或点播/异常流
+cdn.metvbox.stream
+txmov2.a.kwimgs.com
+hlscdn.liangtv.cn
+
+# 已知错标 / 测试彩条 / 录像循环 / 非目标台
+stream2.jlntv.cn/baicheng1
+stream2.jlntv.cn/sytv
+s1.abntelevision.com
+event.pull.hebtv.com/jishi/cp
+event.pull.hebtv.com/live/live101.m3u8
+ali-m-l.cztv.com/channels/lantian/channel007/
+ali-m-l.cztv.com/channels/lantian/channel21/
+l.cztvcloud.com/channels/lantian/SXxinchang2/
+l.cztvcloud.com/channels/lantian/SXshengzhou1/
+l.cztvcloud.com/channels/lantian/SXyuyao3/
+p2.bdstatic.com/rtmp.liveshow.lss-user.baidubce.com/
+restream.pdtvhd.com/memfs/c1cd2ed0-3b2b-4c25-af98-a7fb0b1eb130.m3u8
+0472.org/hls/
+cdnbarinas.tvzamora.com/

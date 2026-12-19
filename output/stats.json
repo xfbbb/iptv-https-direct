@@ -1,0 +1,18 @@
+{
+  "updated_at": "2026-12-19T12:26:44+08:00",
+  "sources_ok": 0,
+  "sources_failed": 0,
+  "candidates": 37,
+  "cors_passed": 35,
+  "video_passed": 35,
+  "fail_reasons": {
+    "var_timeout": 2
+  },
+  "channels": 30,
+  "lines": 35,
+  "by_group": {
+    "央视频道": 8,
+    "卫视频道": 15,
+    "地方精选": 12
+  }
+}

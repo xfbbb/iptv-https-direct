@@ -1,0 +1,40 @@
+央视频道,#genre#
+CCTV-4 中文国际,https://dash2.antik.sk/live/test_cctv_tizen/playlist.m3u8
+CCTV-9 纪录,https://play.kankanlive.com/live/1698423397390920.m3u8
+CGTN 英语,https://english-livebkali.cgtn.com/live/encgtn_0.m3u8
+CGTN 英语,https://english-livetx.cgtn.com/hls/yypdyyctzb_hd.m3u8
+CGTN Global Biz,https://fastlive.cctvplus.com/out/v1/2b3d8a0c805d437f9dc85b764c2ac599/index.m3u8
+CGTN 纪录,https://english-livebkali.cgtn.com/live/doccgtn_0.m3u8
+CGTN 纪录,https://english-livetx.cgtn.com/hls/yypdjlctzb_hd.m3u8
+CGTN 西语,https://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8VZNBLE1ZNEa220802cd.m3u8
+
+卫视频道,#genre#
+三沙卫视,https://livessws.hnntv.cn/live/ssws_260111hnntv.m3u8
+东方卫视 4K,https://bp-resource-dfl.bestv.cn/148/3/video.m3u8
+东方卫视 4K,https://bp-resource-dfl.bestv.cn/155/3/video.m3u8
+人间卫视,https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/chunklist_w511254805.m3u8
+内蒙古卫视,https://play1-qk.nmtv.cn/live/1769652018126032.m3u8
+安多卫视,https://play.kankanlive.com/live/1711956137852982.m3u8
+延边卫视,https://srs.iyb983.cn:443/video/CYS/index.m3u8
+河北卫视,https://event.pull.hebtv.com/jishi/weishi_tingyun.m3u8
+浙江卫视,https://ali-xwl.cztv.com/live/channel011080Plxw.m3u8
+浙江卫视,https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8
+浙江卫视 4K,https://ali-xwl.cztv.com/live/channel4k2160p.m3u8
+浙江卫视 4K,https://bd-xwl.cztv.com/live/channel4k2160p.m3u8
+深圳卫视 4K,https://livepull-tcyzb.sztv.com.cn/4KBack.m3u8
+甘肃卫视,https://live.gstv.com.cn/live/oxfhvoy.m3u8
+西藏卫视,https://live.vtibet.cn/live/ZYWS20261016.stream.m3u8
+
+地方精选,#genre#
+东莞新闻综合,https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8
+南国都市,https://tencentplaybusiness.gztv.com/live/nanguodushi.m3u8
+嘉兴新闻综合,https://ali-xwl.cztv.com/live/jiaxingds.m3u8
+杭州综合,https://ali-xwl.cztv.com/live/hangzhouds.m3u8
+江宁新闻综合,https://jiangning-tv-playing-t.cm.jstv.com/jiangning-tv/jnxwzh.m3u8
+浙江公共新闻,https://ali-xwl.cztv.com/live/channel071080Plxw.m3u8
+浙江国际,https://ali-xwl.cztv.com/live/channel101080Plxw.m3u8
+浙江少儿,https://ali-xwl.cztv.com/live/channel08720Pnew.m3u8
+浙江民生休闲,https://ali-xwl.cztv.com/live/channel06720Pnew.m3u8
+浙江经视生活,https://ali-xwl.cztv.com/live/channel03720Pnew.m3u8
+浙江钱江都市,https://ali-xwl.cztv.com/live/channel02720Pnew.m3u8
+点掌财经,https://volcanopull.aniu.tv/live/aniu2/index.m3u8
