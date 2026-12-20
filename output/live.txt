@@ -1,4 +1,5 @@
 央视频道,#genre#
+CCTV-2 财经,https://pull-hls-f11.douyincdn.com/media/stream-120582480369812140.m3u8?expire=1798189628&sign=febb5201324c9e78dc569de40f835c57&major_anchor_level=common&exp_hrchy=w1&arch_hrchy=w1&t_id=037-202612181707075290ED3B0D4C8B08A409-Ja39Za
 CCTV-4 中文国际,https://dash2.antik.sk/live/test_cctv_tizen/playlist.m3u8
 CCTV-4 中文国际,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/cctv_4/live.livx/playlist.m3u8
 CGTN 英语,https://english-livebkali.cgtn.com/live/encgtn_0.m3u8
@@ -14,8 +15,8 @@ CGTN 西语,https://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802L
 卫视频道,#genre#
 三沙卫视,https://livessws.hnntv.cn/live/ssws_260111hnntv.m3u8
 东南卫视,https://live.zohi.tv/video/s10001-fztv-3/index.m3u8
-东方卫视 4K,https://bp-resource-dfl.bestv.cn/148/3/video.m3u8
 东方卫视 4K,https://bp-resource-dfl.bestv.cn/155/3/video.m3u8
+东方卫视 4K,https://bp-resource-dfl.bestv.cn/148/3/video.m3u8
 人间卫视,https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/chunklist_w511254805.m3u8
 人间卫视,https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/playlist.m3u8
 内蒙古卫视,https://play1-qk.nmtv.cn/live/1769652018126032.m3u8
@@ -23,10 +24,9 @@ CGTN 西语,https://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802L
 广东卫视,https://h5cdn3.kylintv.tv/live/gdtvhd_iphone.m3u8
 延边卫视,https://srs.iyb983.cn:443/video/CYS/index.m3u8
 延边卫视,https://srs.iyb983.cn/video/CYS/index.m3u8
-新疆卫视,https://st-video.xjmty.com/fs/livedit/e55abfa37af26e19/8ce9971c2177b3dd.m3u8
 河南卫视,https://dxtx.hntv.tv/live/lypd.m3u8?txSecret=10c771842a0be59e8b575d765173ec96&txTime=7B923E0A&wsSecret=985ebb910dd1e9ad9603ffd7670bd155&wsTime=1791183481
 浙江卫视,https://ali-xwl.cztv.com/live/channel011080Plxw.m3u8
-浙江卫视,https://ali-xwl.cztv.com/live/channel011080Pnew.m3u8
+浙江卫视,https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8
 浙江卫视,https://ali-m-l.cztv.com/channels/lantian/channel10/1080p.m3u8
 浙江卫视 4K,https://ali-xwl.cztv.com/live/channel4k2160p.m3u8
 浙江卫视 4K,https://bd-xwl.cztv.com/live/channel4k2160p.m3u8
@@ -36,6 +36,7 @@ CGTN 西语,https://espanol-liveali.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802L
 甘肃卫视,https://live.gstv.com.cn/live/oxfhvoy.m3u8
 莲花卫视,https://h5cdn3.kylintv.tv/live/lotustv_iphone.m3u8
 西藏卫视,https://live.vtibet.cn/live/ZYWS20261016.stream.m3u8
+贵州卫视 4K,https://gc6b9g2jvpee.gzstv.com/live/20261203zbtest_4K.m3u8
 
 地方精选,#genre#
 东莞新闻综合,https://stream.sun0769.com/dgrtv1/mp4tv1_800/index.m3u8
