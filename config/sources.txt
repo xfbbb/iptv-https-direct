@@ -13,14 +13,26 @@ https://raw.githubusercontent.com/Soliceee/iptv-api/master/output/ipv4/result.m3
 https://raw.githubusercontent.com/JE668/iptv-api/master/output/result.m3u
 https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u
 https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv4/result.m3u
+https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv6/result.m3u
 https://raw.githubusercontent.com/CCSH/IPTV/main/live.m3u
 https://raw.githubusercontent.com/jiandantv/IPTV2026/main/live.m3u
+https://raw.githubusercontent.com/jiandantv/IPTV2026/main/others.txt
 https://raw.githubusercontent.com/big-mouth-cn/tv/main/iptv-ok.m3u
+https://raw.githubusercontent.com/kimwang1978/collect-tv-txt/main/others_output.txt
+https://raw.githubusercontent.com/dujq666/tv/master/output/result.m3u
+https://raw.githubusercontent.com/JE668/m3u-checker-max/main/output/live.m3u
+https://raw.githubusercontent.com/gaotianliuyun/gao/master/list.txt
+https://raw.githubusercontent.com/lml1971/tv/main/tv.txt
+https://raw.githubusercontent.com/adminouyang/231006/main/py/iptv/output/ipv4/tv.txt
 
 # --- 央视 / 卫视分类及精品维护源 ---
 https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_cctv.m3u8
 https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_province.m3u8
 https://raw.githubusercontent.com/best-fan/iptv-sources/main/cn_all.m3u8
+https://raw.githubusercontent.com/deshicunxinzhi/iptv-live/main/channels/weishi.m3u8
+https://raw.githubusercontent.com/yifoo/autoiptv/main/categories/China.m3u
+https://raw.githubusercontent.com/BigBigGrandG/IPTV-URL/release/Gather.m3u
+https://m3u.ibert.me/o_all.m3u
 https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u
 https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv6.m3u
 https://raw.githubusercontent.com/suxuang/myIPTV/main/APTV%E6%89%8B%E6%9C%BA%E4%B8%93%E4%BA%AB.m3u

@@ -203,9 +203,9 @@ def classify_channel(raw_name: str, raw_group: str = "", raw_tvg_id: str = "") -
     if "CGTN" in up:
         if "DOC" in up or "纪录" in name:
             return ("央视频道", "CGTN 纪录", "CGTN纪录")
-        if "ESP" in up or "西语" in name or "西班牙" in name:
+        if "ESP" in up or "SPAN" in up or "西语" in name or "西班牙" in name:
             return ("央视频道", "CGTN 西语", "CGTN西语")
-        if "FRA" in up or "法语" in name:
+        if "FRA" in up or "FRE" in up or "法语" in name:
             return ("央视频道", "CGTN 法语", "CGTN法语")
         if "ARA" in up or "阿语" in name or "阿拉伯" in name:
             return ("央视频道", "CGTN 阿语", "CGTN阿语")
@@ -501,29 +501,43 @@ def verify_video_and_frame(
     return {**entry, "video_ok": True, "width": width, "height": height, "vcodec": vcodec, "acodec": acodec}
 
 
+def normalize_resolution_label(item: dict) -> dict:
+    # 仅按真实分辨率规范非种子卫视频道的 4K 后缀，避免上游命名不一致导致频道拆分或来回抖动
+    height = int(item.get("height") or 0)
+    if item.get("is_seed") or item.get("group") != "卫视频道" or height <= 0:
+        return item
+    base_name = re.sub(r"\s*4K$", "", item["name"], flags=re.I)
+    base_tvg = re.sub(r"4K$", "", item["tvg_id"], flags=re.I)
+    if height >= 2000:
+        return {**item, "name": f"{base_name} 4K", "tvg_id": f"{base_tvg}4K"}
+    return {**item, "name": base_name, "tvg_id": base_tvg}
+
+
 def sort_key(item: dict) -> tuple:
     signed = 1 if SIGNED_PARAM_RE.search(item["url"]) else 0
     is_not_seed = 0 if item["is_seed"] else 1
-    # 同频道内优先：无过期签名 > 种子已核验 > 分辨率更高 > 延迟更低
-    return (signed, is_not_seed, -int(item.get("height", 0)), int(item.get("latency_ms", 9999)))
+    # 同频道内优先：无过期签名 > 种子已核验 > 分辨率更高 > 延迟更低 > URL 稳定兜底
+    return (signed, is_not_seed, -int(item.get("height", 0)), int(item.get("latency_ms", 9999)), item["url"])
 
 
 def write_outputs(verified: list[dict], stats: dict) -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     grouped: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for item in verified:
-        grouped[(item["group"], item["tvg_id"])].append(item)
+        norm = normalize_resolution_label(item)
+        grouped[(norm["group"], norm["tvg_id"])].append(norm)
 
     # 排序：分组顺序 -> 央视按频道号 -> 其他按名称
     def ch_order(key: tuple[str, str]) -> tuple:
         grp, tvg = key
         m = re.match(r"CCTV(\d+)(\+)?", tvg)
         if grp == "央视频道" and m:
-            return (0, int(m.group(1)), 1 if m.group(2) else 0, tvg)
+            return (0, int(m.group(1)), 1 if m.group(2) else 0, tvg, "")
         if grp == "央视频道":
-            return (0, 99, 0, tvg)
-        sample_name = grouped[key][0]["name"]
-        return (GROUP_ORDER.get(grp, 9), 0, 0, sample_name)
+            return (0, 99, 0, tvg, "")
+        rows = grouped[key]
+        sample_name = next((r["name"] for r in rows if r["is_seed"]), min(r["name"] for r in rows))
+        return (GROUP_ORDER.get(grp, 9), 0, 0, sample_name, tvg)
 
     m3u_lines = ["#EXTM3U"]
     txt_by_group: dict[str, list[str]] = defaultdict(list)
@@ -585,10 +599,11 @@ def main() -> int:
     failed_sources = 0
     if not args.seed_only:
         sources = load_lines(CONFIG_DIR / "sources.txt")
+        parsed_by_idx: dict[int, list[dict]] = {}
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
-            futs = {ex.submit(fetch_source, u, max(args.timeout, 10)): u for u in sources}
+            futs = {ex.submit(fetch_source, u, max(args.timeout, 10)): (idx, u) for idx, u in enumerate(sources)}
             for fut in concurrent.futures.as_completed(futs):
-                src = futs[fut]
+                idx, src = futs[fut]
                 try:
                     text, _ = fut.result()
                     parsed = parse_playlist_text(
@@ -597,12 +612,15 @@ def main() -> int:
                         allow_upgrade=not args.no_upgrade,
                         blacklist=blacklist,
                     )
-                    candidates.extend(parsed)
+                    parsed_by_idx[idx] = parsed
                     fetched_sources += 1
                     print(f"[抓取成功] {len(parsed):4d} 条候选 | {src}")
                 except Exception as exc:
                     failed_sources += 1
                     print(f"[抓取失败] {exc} | {src}")
+        # 严格按 config/sources.txt 顺序合并，避免并发完成顺序导致去重结果随机漂移
+        for idx in range(len(sources)):
+            candidates.extend(parsed_by_idx.get(idx, ()))
 
     # 按 URL 去重，保留 seed 标记
     dedup: dict[str, dict] = {}
