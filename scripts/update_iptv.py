@@ -147,7 +147,7 @@ def is_public_host(hostname: str) -> bool:
     return all(re.match(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$", part) for part in host.split("."))
 
 
-def normalize_url(value: str) -> str:
+def normalize_url(value: str, *, allow_http: bool = False) -> str:
     raw = (value or "").strip()
     if "$" in raw:
         raw = raw.split("$", 1)[0].strip()
@@ -157,7 +157,8 @@ def normalize_url(value: str) -> str:
         return ""
     try:
         parsed = urllib.parse.urlparse(raw)
-        if parsed.scheme.lower() != "https" or parsed.username or parsed.password:
+        allowed_schemes = ("https", "http") if allow_http else ("https",)
+        if parsed.scheme.lower() not in allowed_schemes or parsed.username or parsed.password:
             return ""
         if not parsed.hostname or not is_public_host(parsed.hostname):
             return ""
@@ -333,6 +334,151 @@ def parse_playlist_text(text: str, *, is_seed: bool, allow_upgrade: bool, blackl
                 name, url = s.split(",", 1)
                 push(name.strip(), cur_group, "", url.strip())
     return items
+
+
+def parse_proxy_http_candidates(text: str, *, blacklist: list[str]) -> list[dict]:
+    """解析原始 http:// 域名直播源（供个人版反代 Worker 生成 live_proxy.m3u 使用）。"""
+    items: list[dict] = []
+    lines = text.splitlines()
+    is_m3u = any(l.strip().startswith("#EXTINF") for l in lines[:30]) or "#EXTM3U" in text[:200]
+
+    def push(name: str, group: str, tvg_id: str, url: str) -> None:
+        raw_url = url.strip()
+        if not raw_url.lower().startswith("http://") or ".m3u8" not in raw_url.lower():
+            return
+        if "#" in raw_url:
+            parts = re.split(r"#+(?=\s*https?://)", raw_url, flags=re.I)
+            raw_url = parts[0].rstrip("#").strip()
+        clean_url = normalize_url(raw_url, allow_http=True)
+        if not clean_url or is_blacklisted(clean_url, blacklist):
+            return
+        parsed = urllib.parse.urlparse(clean_url)
+        host = (parsed.hostname or "").strip()
+        try:
+            ipaddress.ip_address(host.strip("[]"))
+            return  # 跳过海量失效 IP 酒店源，聚焦公网域名源（含非 80 端口，CF Worker 走 socket 支持）
+        except ValueError:
+            pass
+        if parsed.port is not None and not (1 <= parsed.port <= 65535):
+            return
+        classified = classify_channel(name, group, tvg_id)
+        if not classified:
+            return
+        out_group, out_name, out_tvg = classified
+        items.append(
+            {
+                "group": out_group,
+                "name": out_name,
+                "tvg_id": out_tvg,
+                "url": clean_url,
+                "is_seed": False,
+                "upgraded": False,
+            }
+        )
+
+    if is_m3u:
+        cur_name = ""
+        cur_group = ""
+        cur_tvg = ""
+        for raw in lines:
+            s = raw.strip()
+            if not s:
+                continue
+            if s.startswith("#EXTINF"):
+                gm = re.search(r'group-title="([^"]*)"', s)
+                cur_group = gm.group(1).strip() if gm else ""
+                im = re.search(r'tvg-id="([^"]*)"', s)
+                cur_tvg = im.group(1).strip() if im else ""
+                cur_name = s.split(",")[-1].strip() if "," in s else ""
+            elif s.lower().startswith("http://"):
+                push(cur_name, cur_group, cur_tvg, s)
+                cur_name = cur_group = cur_tvg = ""
+    else:
+        cur_group = ""
+        for raw in lines:
+            s = raw.strip()
+            if not s or s.startswith("#"):
+                continue
+            if "#genre#" in s.lower():
+                cur_group = s.split(",", 1)[0].strip()
+                continue
+            if "," in s:
+                name, url = s.split(",", 1)
+                push(name.strip(), cur_group, "", url.strip())
+    return items
+
+
+def verify_hls_proxyable(entry: dict, timeout: int) -> dict:
+    """校验可供个人反代 Worker 转发的直播流（不强制 HTTPS 或 CORS，但严格验活、非点播、非加密）。"""
+    url = entry["url"]
+    headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
+    t0 = time.time()
+    try:
+        req = urllib.request.Request(url, headers=headers)
+        with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
+            final_url = resp.geturl()
+            if resp.getcode() != 200 or not final_url.startswith(("http://", "https://")):
+                return {**entry, "ok": False, "reason": "proxy_bad_status"}
+            body = resp.read(65536).decode("utf-8", errors="ignore")
+    except Exception as exc:
+        return {**entry, "ok": False, "reason": f"proxy_req_{type(exc).__name__}"}
+
+    if "#EXTM3U" not in body and "#EXT-X-" not in body:
+        return {**entry, "ok": False, "reason": "proxy_not_m3u8"}
+    if "#EXT-X-ENDLIST" in body:
+        return {**entry, "ok": False, "reason": "proxy_vod_endlist"}
+    if "#EXT-X-KEY" in body:
+        return {**entry, "ok": False, "reason": "proxy_encrypted"}
+
+    media_url = final_url
+    media_body = body
+    if "#EXT-X-STREAM-INF" in body:
+        lines = [l.strip() for l in body.splitlines() if l.strip()]
+        best_bw, best_var = -1, None
+        for i, line in enumerate(lines):
+            if line.startswith("#EXT-X-STREAM-INF") and i + 1 < len(lines) and not lines[i + 1].startswith("#"):
+                bm = re.search(r"BANDWIDTH=(\d+)", line)
+                bw = int(bm.group(1)) if bm else 0
+                cand = urllib.parse.urljoin(final_url, lines[i + 1])
+                if cand.startswith(("http://", "https://")) and bw >= best_bw:
+                    best_bw, best_var = bw, cand
+        if not best_var:
+            return {**entry, "ok": False, "reason": "proxy_no_variant"}
+        try:
+            req = urllib.request.Request(best_var, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
+                media_url = resp.geturl()
+                if resp.getcode() != 200 or not media_url.startswith(("http://", "https://")):
+                    return {**entry, "ok": False, "reason": "proxy_bad_variant"}
+                media_body = resp.read(65536).decode("utf-8", errors="ignore")
+        except Exception as exc:
+            return {**entry, "ok": False, "reason": f"proxy_var_{type(exc).__name__}"}
+        if "#EXT-X-ENDLIST" in media_body or "#EXT-X-KEY" in media_body:
+            return {**entry, "ok": False, "reason": "proxy_var_vod_or_enc"}
+
+    seg_url = None
+    for line in media_body.splitlines():
+        ls = line.strip()
+        if ls and not ls.startswith("#"):
+            seg_url = urllib.parse.urljoin(media_url, ls)
+            break
+    if not seg_url or not seg_url.startswith(("http://", "https://")):
+        return {**entry, "ok": False, "reason": "proxy_no_segment"}
+
+    try:
+        req = urllib.request.Request(seg_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=timeout, context=SSL_CTX) as resp:
+            if resp.getcode() != 200:
+                return {**entry, "ok": False, "reason": "proxy_bad_segment"}
+            chunk = resp.read(4096)
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            if len(chunk) < 1024 or "text/html" in ctype or chunk[:5].lower() in (b"<html", b"<!doc"):
+                return {**entry, "ok": False, "reason": "proxy_bad_segment_body"}
+    except Exception as exc:
+        return {**entry, "ok": False, "reason": f"proxy_seg_{type(exc).__name__}"}
+
+    latency_ms = int((time.time() - t0) * 1000)
+    return {**entry, "ok": True, "latency_ms": latency_ms}
 
 
 def fetch_source(url: str, timeout: int) -> tuple[str, str]:
@@ -514,16 +660,18 @@ def normalize_resolution_label(item: dict) -> dict:
 
 
 def sort_key(item: dict) -> tuple:
+    needs_proxy = 1 if item.get("needs_proxy") else 0
     signed = 1 if SIGNED_PARAM_RE.search(item["url"]) else 0
     is_not_seed = 0 if item["is_seed"] else 1
-    # 同频道内优先：无过期签名 > 种子已核验 > 分辨率更高 > 延迟更低 > URL 稳定兜底
-    return (signed, is_not_seed, -int(item.get("height", 0)), int(item.get("latency_ms", 9999)), item["url"])
+    # 同频道内优先：直连优先于反代 > 无过期签名 > 种子已核验 > 分辨率更高 > 延迟更低 > URL 稳定兜底
+    return (needs_proxy, signed, is_not_seed, -int(item.get("height", 0)), int(item.get("latency_ms", 9999)), item["url"])
 
 
-def write_outputs(verified: list[dict], stats: dict) -> None:
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+def write_playlist_files(
+    items: list[dict], m3u_path: Path, txt_path: Path, *, mark_proxy: bool = False
+) -> tuple[int, int, dict[str, int]]:
     grouped: dict[tuple[str, str], list[dict]] = defaultdict(list)
-    for item in verified:
+    for item in items:
         norm = normalize_resolution_label(item)
         grouped[(norm["group"], norm["tvg_id"])].append(norm)
 
@@ -550,9 +698,14 @@ def write_outputs(verified: list[dict], stats: dict) -> None:
         display_name = next((r["name"] for r in rows if r["is_seed"]), rows[0]["name"])
         channel_count += 1
         for r in rows:
-            m3u_lines.append(f'#EXTINF:-1 tvg-id="{tvg}" tvg-name="{tvg}" group-title="{grp}",{display_name}')
+            is_proxy = mark_proxy and bool(r.get("needs_proxy"))
+            proxy_attr = ' x-proxy="1"' if is_proxy else ""
+            m3u_lines.append(
+                f'#EXTINF:-1 tvg-id="{tvg}" tvg-name="{tvg}" group-title="{grp}"{proxy_attr},{display_name}'
+            )
             m3u_lines.append(r["url"])
-            txt_by_group[grp].append(f"{display_name},{r['url']}")
+            txt_url = f"{r['url']}$proxy" if is_proxy else r["url"]
+            txt_by_group[grp].append(f"{display_name},{txt_url}")
             line_count += 1
 
     txt_lines: list[str] = []
@@ -561,12 +714,37 @@ def write_outputs(verified: list[dict], stats: dict) -> None:
         txt_lines.extend(txt_by_group[grp])
         txt_lines.append("")
 
-    (OUTPUT_DIR / "live.m3u").write_text("\n".join(m3u_lines) + "\n", encoding="utf-8")
-    (OUTPUT_DIR / "live.txt").write_text("\n".join(txt_lines).strip() + "\n", encoding="utf-8")
+    m3u_path.write_text("\n".join(m3u_lines) + "\n", encoding="utf-8")
+    txt_path.write_text("\n".join(txt_lines).strip() + "\n", encoding="utf-8")
+    return channel_count, line_count, {g: len(v) for g, v in txt_by_group.items()}
 
+
+def write_outputs(verified: list[dict], stats: dict, proxy_verified: list[dict] | None = None) -> None:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    channel_count, line_count, by_group = write_playlist_files(
+        verified,
+        OUTPUT_DIR / "live.m3u",
+        OUTPUT_DIR / "live.txt",
+        mark_proxy=False,
+    )
     stats["channels"] = channel_count
     stats["lines"] = line_count
-    stats["by_group"] = {g: len(v) for g, v in txt_by_group.items()}
+    stats["by_group"] = by_group
+
+    if proxy_verified is not None:
+        combined = [{**r, "needs_proxy": False} for r in verified] + [
+            {**r, "needs_proxy": True} for r in proxy_verified
+        ]
+        p_ch, p_lines, p_by_group = write_playlist_files(
+            combined,
+            OUTPUT_DIR / "live_proxy.m3u",
+            OUTPUT_DIR / "live_proxy.txt",
+            mark_proxy=True,
+        )
+        stats["proxy_channels"] = p_ch
+        stats["proxy_lines"] = p_lines
+        stats["proxy_by_group"] = p_by_group
+
     (OUTPUT_DIR / "stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
@@ -580,11 +758,13 @@ def main() -> int:
     parser.add_argument("--min-height", type=int, default=720, help="最低视频高度（默认 720，即仅保留 720P 及以上）")
     parser.add_argument("--skip-frame-check", action="store_true", help="跳过 ffmpeg 画面灰度/黑屏校验")
     parser.add_argument("--seed-only", action="store_true", help="仅复检 config/seed.m3u（快速验证）")
+    parser.add_argument("--no-proxy-output", action="store_true", help="不生成供个人反代使用的 live_proxy.m3u")
     args = parser.parse_args()
 
     blacklist = load_lines(CONFIG_DIR / "blacklist.txt")
     seed_path = CONFIG_DIR / "seed.m3u"
     candidates: list[dict] = []
+    proxy_http_candidates: list[dict] = []
     if seed_path.exists():
         seed_items = parse_playlist_text(
             seed_path.read_text(encoding="utf-8"),
@@ -600,6 +780,7 @@ def main() -> int:
     if not args.seed_only:
         sources = load_lines(CONFIG_DIR / "sources.txt")
         parsed_by_idx: dict[int, list[dict]] = {}
+        proxy_http_by_idx: dict[int, list[dict]] = {}
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
             futs = {ex.submit(fetch_source, u, max(args.timeout, 10)): (idx, u) for idx, u in enumerate(sources)}
             for fut in concurrent.futures.as_completed(futs):
@@ -613,6 +794,8 @@ def main() -> int:
                         blacklist=blacklist,
                     )
                     parsed_by_idx[idx] = parsed
+                    if not args.no_proxy_output:
+                        proxy_http_by_idx[idx] = parse_proxy_http_candidates(text, blacklist=blacklist)
                     fetched_sources += 1
                     print(f"[抓取成功] {len(parsed):4d} 条候选 | {src}")
                 except Exception as exc:
@@ -621,6 +804,7 @@ def main() -> int:
         # 严格按 config/sources.txt 顺序合并，避免并发完成顺序导致去重结果随机漂移
         for idx in range(len(sources)):
             candidates.extend(parsed_by_idx.get(idx, ()))
+            proxy_http_candidates.extend(proxy_http_by_idx.get(idx, ()))
 
     # 按 URL 去重，保留 seed 标记
     dedup: dict[str, dict] = {}
@@ -635,6 +819,14 @@ def main() -> int:
 
     # 1. 双端 CORS + 非加密直播流校验
     cors_ok: list[dict] = []
+    proxy_https_fallback: list[dict] = []
+    proxy_fallback_reasons = {
+        "no_cors_m3u8",
+        "no_cors_variant",
+        "no_cors_segment",
+        "no_https_variant",
+        "no_https_segment",
+    }
     fail_reasons: dict[str, int] = defaultdict(int)
     done = 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
@@ -646,6 +838,8 @@ def main() -> int:
                 cors_ok.append(res)
             else:
                 fail_reasons[res["reason"]] += 1
+                if not args.no_proxy_output and res["reason"] in proxy_fallback_reasons:
+                    proxy_https_fallback.append(res)
             if done % 100 == 0 or done == len(unique):
                 print(f"[CORS 进度] {done}/{len(unique)} | 通过={len(cors_ok)}")
 
@@ -685,6 +879,77 @@ def main() -> int:
         print("\n[中止] 本轮没有可用频道，保留原有 output/ 不覆盖。", file=sys.stderr)
         return 1
 
+    # 3. 个人反代扩展列表（仅补充 http:// 域名源与无 CORS 的 https:// 源，已直连通过的流不重复走反代）
+    proxy_verified: list[dict] | None = None
+    if not args.seed_only and not args.no_proxy_output:
+        direct_urls = {r["url"] for r in verified}
+        proxy_dedup: dict[str, dict] = {}
+        for item in proxy_https_fallback + proxy_http_candidates:
+            u = item["url"]
+            if u in direct_urls:
+                continue
+            if u.startswith("http://") and ("https://" + u[7:]) in direct_urls:
+                continue
+            proxy_dedup.setdefault(u, item)
+        proxy_unique = list(proxy_dedup.values())
+        print(f"\n[反代扩展候选] 去重后 {len(proxy_unique)} 条（无 CORS HTTPS + HTTP 域名源）")
+
+        proxy_live: list[dict] = []
+        done = 0
+        with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as ex:
+            futs = [ex.submit(verify_hls_proxyable, item, args.timeout) for item in proxy_unique]
+            for fut in concurrent.futures.as_completed(futs):
+                res = fut.result()
+                done += 1
+                if res["ok"]:
+                    proxy_live.append(res)
+                if done % 150 == 0 or done == len(proxy_unique):
+                    print(f"[反代测活] {done}/{len(proxy_unique)} | 可播={len(proxy_live)}")
+
+        # 按频道裁剪待测画面数：已有满 3 条直连线的频道跳过反代测画面，其余频道按延迟优先最多测 3 倍所需条数
+        direct_counts: dict[tuple[str, str], int] = defaultdict(int)
+        for r in verified:
+            nr = normalize_resolution_label(r)
+            direct_counts[(nr["group"], nr["tvg_id"])] += 1
+
+        proxy_by_ch: dict[tuple[str, str], list[dict]] = defaultdict(list)
+        for r in proxy_live:
+            proxy_by_ch[(r["group"], r["tvg_id"])].append(r)
+
+        proxy_to_probe: list[dict] = []
+        for ch_key, rows in proxy_by_ch.items():
+            need = MAX_LINES_PER_CHANNEL - direct_counts.get(ch_key, 0)
+            if need <= 0:
+                continue
+            rows_sorted = sorted(
+                rows,
+                key=lambda x: (1 if SIGNED_PARAM_RE.search(x["url"]) else 0, int(x.get("latency_ms", 9999)), x["url"]),
+            )
+            proxy_to_probe.extend(rows_sorted[: need * 3])
+        print(f"[反代画面校验] 优选 {len(proxy_to_probe)}/{len(proxy_live)} 条进入 ffprobe/ffmpeg 校验")
+
+        proxy_verified = []
+        done = 0
+        with concurrent.futures.ThreadPoolExecutor(max_workers=args.probe_workers) as ex:
+            futs = [
+                ex.submit(
+                    verify_video_and_frame,
+                    item,
+                    skip_frame=args.skip_frame_check,
+                    has_ffprobe=has_ffprobe,
+                    has_ffmpeg=has_ffmpeg,
+                    min_height=args.min_height,
+                )
+                for item in proxy_to_probe
+            ]
+            for fut in concurrent.futures.as_completed(futs):
+                res = fut.result()
+                done += 1
+                if res["video_ok"]:
+                    proxy_verified.append(res)
+                if done % 15 == 0 or done == len(proxy_to_probe):
+                    print(f"[反代画面校验] {done}/{len(proxy_to_probe)} | 通过={len(proxy_verified)}")
+
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="seconds")
     stats = {
         "updated_at": now,
@@ -696,10 +961,15 @@ def main() -> int:
         "video_passed": len(verified),
         "fail_reasons": dict(sorted(fail_reasons.items(), key=lambda kv: -kv[1])),
     }
-    write_outputs(verified, stats)
+    write_outputs(verified, stats, proxy_verified=proxy_verified)
+    extra_msg = (
+        f"；反代扩展版 {stats['proxy_channels']} 频道 / {stats['proxy_lines']} 条线路 -> {OUTPUT_DIR / 'live_proxy.m3u'}"
+        if proxy_verified is not None
+        else ""
+    )
     print(
-        f"\n[完成] {stats['channels']} 个频道 / {stats['lines']} 条线路 -> "
-        f"{OUTPUT_DIR / 'live.m3u'} (更新于 {now})"
+        f"\n[完成] 直连版 {stats['channels']} 个频道 / {stats['lines']} 条线路 -> "
+        f"{OUTPUT_DIR / 'live.m3u'}{extra_msg} (更新于 {now})"
     )
     return 0
 

@@ -1,0 +1,8 @@
+name = "iptv-https-direct"
+main = "index.js"
+compatibility_date = "2025-12-01"
+workers_dev = true
+
+routes = [
+  { pattern = "iptv.ffxxbb.cc.cd", custom_domain = true }
+]
