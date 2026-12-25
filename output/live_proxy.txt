@@ -1,17 +1,22 @@
 央视频道,#genre#
 CCTV-1 综合,http://sagrad.org:8181/3m1080p/cctv1.m3u8$proxy
-CCTV-2 财经,https://pull-hls-f11.douyincdn.com/media/stream-120582480369812140.m3u8?expire=1798189628&sign=febb5201324c9e78dc569de40f835c57&major_anchor_level=common&exp_hrchy=w1&arch_hrchy=w1&t_id=037-202612181707075290ED3B0D4C8B08A409-Ja39Za
 CCTV-2 财经,http://sagrad.org:8181/3m1080p/cctv2.m3u8$proxy
+CCTV-3 综艺,http://sagrad.org:8181/3m1080p/cctv3.m3u8$proxy
 CCTV-4 中文国际,https://dash2.antik.sk/live/test_cctv_tizen/playlist.m3u8
 CCTV-4 中文国际,https://h5cul1yar48um3t.wcetv.com/hls/cctv4.m3u8
 CCTV-4 中文国际,https://r.eu.cdn-redge.media/livehls/oeu/mt/live/cctv_4/live.livx/playlist.m3u8
 CCTV-6 电影,http://sagrad.org:8181/3m1080p/cctv6.m3u8$proxy
+CCTV-7 国防军事,http://sagrad.org:8181/3m1080p/cctv7.m3u8$proxy
+CCTV-8 电视剧,http://sagrad.org:8181/3m1080p/cctv8.m3u8$proxy
 CCTV-10 科教,http://sagrad.org:8181/3m1080p/cctv10.m3u8$proxy
 CCTV-11 戏曲,http://sagrad.org:8181/3m1080p/cctv11.m3u8$proxy
+CCTV-14 少儿,http://sagrad.org:8181/3m1080p/cctv14.m3u8$proxy
 CCTV-15 音乐,http://sagrad.org:8181/3m1080p/cctv15.m3u8$proxy
+CCTV-16 奥林匹克,http://sagrad.org:8181/3m1080p/cctv16.m3u8$proxy
+CCTV-17 农业农村,http://sagrad.org:8181/3m1080p/cctv17.m3u8$proxy
 CGTN 英语,https://english-livebkali.cgtn.com/live/encgtn_0.m3u8
 CGTN 英语,https://english-livetx.cgtn.com/hls/yypdyyctzb_hd.m3u8
-CGTN 英语,https://english-livebkali.cgtn.com/live/encgtn.m3u8
+CGTN 英语,https://live-stream.cgtn.com/event-live/CGTN_1_1PVvR6ZBAZ2/index.m3u8
 CGTN Global Biz,https://fastlive.cctvplus.com/out/v1/2b3d8a0c805d437f9dc85b764c2ac599/index.m3u8
 CGTN 俄语,https://russian-liveali.cgtn.com/hls/LSvexABhNipibK5KRuUkvHZ7220802LSTeze9o8tdFXMHsb1VosgoT220802cd/playlist.m3u8
 CGTN 法语,https://francais-liveali.cgtn.com/hls/LSvev95OuFZtKLc6CeKEFYXj220802LSTeV6PO0Ut9r71Uq3k5goCA220802cd/playlist.m3u8
@@ -26,12 +31,14 @@ CGTN 阿语,https://arabic-liveali.cgtn.com/hls/LSveq57bErWLinBnxosqjisZ220802LS
 三沙卫视,https://livessws.hnntv.cn/live/ssws_260111hnntv.m3u8
 东南卫视,https://live.zohi.tv/video/s10001-fztv-3/index.m3u8
 东南卫视,http://sagrad.org:8181/3m1080p/dnws.m3u8$proxy
-东方卫视,http://sagrad.org:8181/3m1080p/dfwshd.m3u8$proxy
+东南卫视,http://xhyx.gz.cn:1698/hls/88/index.m3u8$proxy
+东方卫视,https://restream.pdtvhd.com/memfs/0b1b95c9-3543-4af9-9fdb-cf45f1602f17.m3u8
 东方卫视,http://sagrad.org:8181/3m1080p/dfws.m3u8$proxy
-东方卫视,http://bp-resource-dfl.bestv.cn/148/3/video.m3u8$proxy
+东方卫视,http://sagrad.org:8181/3m1080p/dfwshd.m3u8$proxy
+东方卫视 4K,https://bp-resource-dfl.bestv.cn/148/3/video.m3u8
+东方卫视 4K,https://bp-resource-dfl.bestv.cn/155/3/video.m3u8
 云南卫视,http://sagrad.org:8181/3m1080p/ynwshd.m3u8$proxy
 云南卫视,http://sagrad.org:8181/3m1080p/ynws.m3u8$proxy
-亚洲卫视,https://p8.vzan.com/slowlive/415983998730568937/live.m3u8
 人间卫视,https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/chunklist_w511254805.m3u8
 人间卫视,https://5ddce30eb4b55.streamlock.net/bltvhd/bltv1/playlist.m3u8
 人间卫视,http://4gtv.cnlive.club/channel/7ed5b6d3/index.m3u8?q=1782639885837$proxy
@@ -40,25 +47,24 @@ CGTN 阿语,https://arabic-liveali.cgtn.com/hls/LSveq57bErWLinBnxosqjisZ220802LS
 北京卫视,http://sagrad.org:8181/3m1080p/bjws.m3u8$proxy
 厦门卫视,https://epg.pw/stream/aa65dd411565991ace44f9e5934bd018fdd52122e052d471a363b6ee839e1079.m3u8$proxy
 吉林卫视,https://live-master.jlntv.cn/jlwshd/sd/live.m3u8
-吉林卫视,http://by4.nty.tv189.cn/live/tm-ysjlws-4000k.m3u8$proxy
-四川卫视,http://sagrad.org:8181/3m1080p/scws.m3u8$proxy
+吉林卫视,http://gd.109926.xyz:9901/tsfile/live/0116_1.m3u8?key=txiptv&playlive=1&authid=0$proxy
 四川卫视,http://sagrad.org:8181/3m1080p/scwshd.m3u8$proxy
+四川卫视,http://sagrad.org:8181/3m1080p/scws.m3u8$proxy
 天津卫视,http://sagrad.org:8181/3m1080p/tjws.m3u8$proxy
-宁夏卫视,http://by4.nty.tv189.cn/tm-ysnxws-4000k.m3u8$proxy
 安徽卫视,http://sagrad.org:8181/3m1080p/ahws.m3u8$proxy
 山东卫视,http://sagrad.org:8181/3m1080p/sdws.m3u8$proxy
 山西卫视,http://sagrad.org:8181/3m1080p/sxws.m3u8$proxy
 广东卫视,https://h5cul1yar48um3t.wcetv.com/hls/gdtv.m3u8
 广东卫视,https://h5cdn3.kylintv.tv/live/gdtvhd_iphone.m3u8
-广东卫视,http://sagrad.org:8181/3m1080p/gdwshd.m3u8$proxy
+广东卫视,http://sagrad.org:8181/3m1080p/gdws.m3u8$proxy
 延边卫视,https://srs.iyb983.cn:443/video/CYS/index.m3u8
 延边卫视,https://srs.iyb983.cn/video/CYS/index.m3u8
-新疆卫视,https://st-video.xjmty.com/fs/livedit/e55abfa37af26e19/8ce9971c2177b3dd.m3u8
 新疆卫视,http://by4.nty.tv189.cn/live/tm-dxxjws-4000k.m3u8$proxy
 江苏卫视,http://sagrad.org:8181/3m1080p/jswshd.m3u8$proxy
 江苏卫视,http://sagrad.org:8181/3m1080p/jsws.m3u8$proxy
+江苏卫视,http://gfr.x3322.net:9901/tsfile/live/1086_1.m3u8$proxy
 江西卫视,http://sagrad.org:8181/3m1080p/jxws.m3u8$proxy
-江西卫视,http://by4.nty.tv189.cn/live/tm-ysjxws-4000k.m3u8$proxy
+河北卫视,http://gd.109926.xyz:9901/tsfile/live/0117_1.m3u8?key=txiptv&playlive=1&authid=0$proxy
 河南卫视,https://dxtx.hntv.tv/live/lypd.m3u8?txSecret=10c771842a0be59e8b575d765173ec96&txTime=7B923E0A&wsSecret=985ebb910dd1e9ad9603ffd7670bd155&wsTime=1791183481
 河南卫视,http://by4.nty.tv189.cn/live/tm-dxhenanws-4000k.m3u8$proxy
 浙江卫视,https://ali-xwl.cztv.com/live/channel011080Plxw.m3u8
@@ -68,6 +74,7 @@ CGTN 阿语,https://arabic-liveali.cgtn.com/hls/LSveq57bErWLinBnxosqjisZ220802LS
 浙江卫视 4K,https://bd-xwl.cztv.com/live/channel4k2160p.m3u8
 海南卫视,http://sagrad.org:8181/3m1080p/lyws.m3u8$proxy
 海南卫视,http://by4.nty.tv189.cn/live/tm-yshnws-4000k.m3u8$proxy
+海峡卫视,http://by4.nty.tv189.cn/live/tm-xphxws-4000k.m3u8$proxy
 深圳卫视,http://sagrad.org:8181/3m1080p/szws.m3u8$proxy
 深圳卫视 4K,https://livepull-tcyzb.sztv.com.cn/4KBack.m3u8
 湖北卫视,http://sagrad.org:8181/3m1080p/hbws.m3u8$proxy
@@ -84,13 +91,11 @@ CGTN 阿语,https://arabic-liveali.cgtn.com/hls/LSveq57bErWLinBnxosqjisZ220802LS
 贵州卫视,http://sagrad.org:8181/3m1080p/gzws.m3u8$proxy
 贵州卫视 4K,https://gc6b9g2jvpee.gzstv.com/live/20261203zbtest_4K.m3u8
 辽宁卫视,http://sagrad.org:8181/3m1080p/lnws.m3u8$proxy
-辽宁卫视,http://gd.109926.xyz:9901/tsfile/live/0121_1.m3u8?key=txiptv&playlive=1&authid=0$proxy
-重庆卫视,http://sagrad.org:8181/3m1080p/cqws.m3u8$proxy
 重庆卫视,http://by4.nty.tv189.cn/live/tm-xpcqws-4000k.m3u8$proxy
 重庆卫视,http://zh.sqitv.com:888/hls/62/index.m3u8$proxy
+重庆卫视,http://sagrad.org:8181/3m1080p/cqws.m3u8$proxy
 陕西卫视,http://sagrad.org:8181/3m1080p/snwshd.m3u8$proxy
 陕西卫视,http://sagrad.org:8181/3m1080p/snws.m3u8$proxy
-青海卫视,http://by4.nty.tv189.cn/live/tm-dxqhaiws-4000k.m3u8$proxy
 黑龙江卫视,https://epg.pw/stream/c6c1262d0b35e59eac22bf513395f00f8b60cc5eab41f598412cdf8269312f32.m3u8$proxy
 
 地方精选,#genre#
