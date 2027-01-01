@@ -1,40 +1,41 @@
 {
-  "updated_at": "2027-01-01T06:11:16+08:00",
+  "updated_at": "2027-01-02T06:12:02+08:00",
   "sources_ok": 55,
   "sources_failed": 0,
-  "candidates": 2109,
+  "candidates": 2103,
   "min_height": 720,
-  "cors_passed": 99,
+  "cors_passed": 94,
   "video_passed": 61,
   "fail_reasons": {
-    "req_URLError": 1647,
-    "req_TimeoutError": 225,
-    "req_HTTPError": 86,
-    "low_res_lt_720p": 24,
+    "req_URLError": 1641,
+    "req_TimeoutError": 206,
+    "req_HTTPError": 85,
+    "no_cors_m3u8": 36,
+    "low_res_lt_720p": 19,
     "var_HTTPError": 18,
-    "no_cors_m3u8": 17,
     "audio_only": 11,
+    "var_TimeoutError": 8,
     "var_URLError": 6,
     "req_UnicodeEncodeError": 4,
-    "var_TimeoutError": 3,
-    "seg_HTTPError": 2,
-    "ffprobe_timeout": 2,
+    "seg_HTTPError": 3,
     "variant_vod_or_enc": 1,
     "no_cors_segment": 1,
-    "ffprobe_fail": 1
+    "ffprobe_timeout": 1,
+    "ffprobe_fail": 1,
+    "blank_or_gray_std_0.0": 1
   },
   "channels": 38,
   "lines": 52,
   "by_group": {
-    "央视频道": 15,
-    "卫视频道": 26,
+    "央视频道": 16,
+    "卫视频道": 25,
     "地方精选": 11
   },
-  "proxy_channels": 69,
-  "proxy_lines": 101,
+  "proxy_channels": 67,
+  "proxy_lines": 97,
   "proxy_by_group": {
     "央视频道": 26,
-    "卫视频道": 64,
+    "卫视频道": 60,
     "地方精选": 11
   }
 }
